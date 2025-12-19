@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Preços </title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0b10;
+            --card-bg: #161b22;
+            --accent-green: #00ff88;
+            --accent-gray: #30363d;
+            --text-main: #e6edf3;
+            --neon-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            border: 1px solid var(--accent-gray);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Área de Input e Botões de Ação */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: space-around;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--accent-gray);
+            border-bottom: 2px solid var(--accent-green);
+            color: white;
+            padding: 12px;
+            font-size: 1.1rem;
+            outline: none;
+            text-align: center;
+            
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .btn-clear {
+            background: #21262d;
+            color: #ff4b2b;
+            border: 1px solid #ff4b2b;
+        }
+
+        .btn-send {
+            background: var(--accent-green);
+            color: #000;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Grid de Resultados */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border-left: 3px solid var(--accent-gray);
+            width: 100%;
+        }
+
+        .result-item.full-width {
+            grid-column: span 2;
+            border-left-color: var(--accent-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .label {
+            display: block;
+            font-size: 0.75rem;
+            color: #8b949e;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        /* Estilo para quando estiver vazio */
+        .value:empty::before {
+            content: "---";
+            color: var(--accent-gray);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Calculo de Custo</h2>
+    <div class="input-group">
+        <input type="number" id="custo" placeholder="0.00" step="0.01">
+    </div>
+    <div class="input-group">
+        <button class="btn btn-clear" onclick="limpar()">Limpar</button>
+        <button class="btn btn-send" onclick="calcular()">Enviar</button>
+    </div>
+
+    <div class="results-grid">
+        <div class="result-item full-width">
+            <span class="label">À Vista</span>
+            <div id="res-vista" class="value"></div>
+        </div>
+        
+        <div class="result-item full-width">
+            <span class="label">À Prazo (Total)</span>
+            <div id="res-prazo" class="value"></div>
+        </div>
+        
+        <div class="result-item">
+            <span class="label">2x de</span>
+            <div id="res-x2" class="value"></div>
+        </div>
+        
+        <div class="result-item">
+            <span class="label">3x de</span>
+            <div id="res-x3" class="value"></div>
+        </div>
+
+        
+        
+        <div class="result-item full-width">
+            <span class="label">4x de</span>
+            <div id="res-x4" class="value"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formatarMoeda(valor) {
+        return valor.toLocaleString('pt-br', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calcular() {
+        const custo = parseFloat(document.getElementById('custo').value);
+
+        if (isNaN(custo) || custo <= 0) {
+            alert("Por favor, insira um valor de custo válido.");
+            return;
+        }
+
+        // Fórmulas
+        const aVista = custo / 0.6;  //40%
+        const aPrazo = aVista * 1.1; //10%
+        const x4 = aPrazo / 4;
+        const x3 = aPrazo / 3;
+        const x2 = aPrazo / 2;
+
+        // Exibição
+        document.getElementById('res-vista').innerText = formatarMoeda(aVista);
+        document.getElementById('res-prazo').innerText = formatarMoeda(aPrazo);
+        document.getElementById('res-x4').innerText = formatarMoeda(x4);
+        document.getElementById('res-x3').innerText = formatarMoeda(x3);
+        document.getElementById('res-x2').innerText = formatarMoeda(x2);
+    }
+
+    function limpar() {
+        document.getElementById('custo').value = '';
+        const values = document.querySelectorAll('.value');
+        values.forEach(v => v.innerText = '');
+    }
+</script>
+
+</body>
+</html>
